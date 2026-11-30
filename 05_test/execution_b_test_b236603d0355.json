@@ -1,0 +1,219 @@
+{
+  "mysql_version": "8.0.46",
+  "database": "b_test_b236603d0355",
+  "checks": [
+    {
+      "name": "视图 3/4 且不受六份材料影响",
+      "actual": [
+        "3",
+        4
+      ],
+      "expected": [
+        3,
+        4
+      ],
+      "passed": true
+    },
+    {
+      "name": "确认明细保留全部四位作者",
+      "actual": 4,
+      "expected": 4,
+      "passed": true
+    },
+    {
+      "name": "未完成确认论文非空",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "实验追溯代码与数据非空",
+      "actual": [
+        [
+          "code",
+          202
+        ],
+        [
+          "data",
+          203
+        ]
+      ],
+      "expected": [
+        [
+          "code",
+          202
+        ],
+        [
+          "data",
+          203
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "初始确认触发器三条审计",
+      "actual": 3,
+      "expected": 3,
+      "passed": true
+    },
+    {
+      "name": "三人确认不能提交",
+      "actual": "ERR_NOT_ALL_CONFIRMED",
+      "expected": "ERR_NOT_ALL_CONFIRMED",
+      "passed": true
+    },
+    {
+      "name": "失败不改变状态",
+      "actual": "pending_confirm",
+      "expected": "pending_confirm",
+      "passed": true
+    },
+    {
+      "name": "非作者不能确认",
+      "actual": "ERR_FORBIDDEN",
+      "expected": "ERR_FORBIDDEN",
+      "passed": true
+    },
+    {
+      "name": "非负责人不能提交",
+      "actual": "ERR_FORBIDDEN",
+      "expected": "ERR_FORBIDDEN",
+      "passed": true
+    },
+    {
+      "name": "异议不能为空",
+      "actual": "ERR_OPINION_REQUIRED",
+      "expected": "ERR_OPINION_REQUIRED",
+      "passed": true
+    },
+    {
+      "name": "第四人确认",
+      "actual": "OK",
+      "expected": "OK",
+      "passed": true
+    },
+    {
+      "name": "全员确认状态",
+      "actual": "all_confirmed",
+      "expected": "all_confirmed",
+      "passed": true
+    },
+    {
+      "name": "重复确认幂等",
+      "actual": "OK_NO_CHANGE",
+      "expected": "OK_NO_CHANGE",
+      "passed": true
+    },
+    {
+      "name": "重复确认不增加审计",
+      "actual": 10,
+      "expected": 10,
+      "passed": true
+    },
+    {
+      "name": "日志失败返回数据库错误",
+      "actual": "ERR_DB",
+      "expected": "ERR_DB",
+      "passed": true
+    },
+    {
+      "name": "日志失败回滚状态",
+      "actual": "all_confirmed",
+      "expected": "all_confirmed",
+      "passed": true
+    },
+    {
+      "name": "日志失败无提交残留",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "空名单不能通过",
+      "actual": "ERR_NOT_ALL_CONFIRMED",
+      "expected": "ERR_NOT_ALL_CONFIRMED",
+      "passed": true
+    },
+    {
+      "name": "withdraw 输家等待行锁",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "withdraw 输家结束",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "withdraw 输家返回",
+      "actual": "ERR_NOT_ALL_CONFIRMED",
+      "expected": "ERR_NOT_ALL_CONFIRMED",
+      "passed": true
+    },
+    {
+      "name": "撤回优先后确认",
+      "actual": "OK",
+      "expected": "OK",
+      "passed": true
+    },
+    {
+      "name": "submit 输家等待行锁",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "submit 输家结束",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "submit 输家返回",
+      "actual": "ERR_INVALID_STATE",
+      "expected": "ERR_INVALID_STATE",
+      "passed": true
+    },
+    {
+      "name": "提交优先最终状态",
+      "actual": "pending_review",
+      "expected": "pending_review",
+      "passed": true
+    },
+    {
+      "name": "重复提交被拒绝",
+      "actual": "ERR_ALREADY_SUBMITTED",
+      "expected": "ERR_ALREADY_SUBMITTED",
+      "passed": true
+    },
+    {
+      "name": "提交日志唯一",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "新版审计一次",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "实验仍引用旧代码",
+      "actual": 202,
+      "expected": 202,
+      "passed": true
+    },
+    {
+      "name": "审核审计一次",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    }
+  ],
+  "explain": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"cost_info\": {\n      \"query_cost\": \"0.70\"\n    },\n    \"nested_loop\": [\n      {\n        \"table\": {\n          \"table_name\": \"ba\",\n          \"access_type\": \"ref\",\n          \"possible_keys\": [\n            \"idx_author_person\"\n          ],\n          \"key\": \"idx_author_person\",\n          \"used_key_parts\": [\n            \"person_id\"\n          ],\n          \"key_length\": \"8\",\n          \"ref\": [\n            \"const\"\n          ],\n          \"rows_examined_per_scan\": 1,\n          \"rows_produced_per_join\": 1,\n          \"filtered\": \"100.00\",\n          \"using_index\": true,\n          \"cost_info\": {\n            \"read_cost\": \"0.25\",\n            \"eval_cost\": \"0.10\",\n            \"prefix_cost\": \"0.35\",\n            \"data_read_per_join\": \"432\"\n          },\n          \"used_columns\": [\n            \"batch_author_id\",\n            \"batch_id\",\n            \"person_id\"\n          ]\n        }\n      },\n      {\n        \"table\": {\n          \"table_name\": \"ac\",\n          \"access_type\": \"eq_ref\",\n          \"possible_keys\": [\n            \"PRIMARY\"\n          ],\n          \"key\": \"PRIMARY\",\n          \"used_key_parts\": [\n            \"batch_author_id\"\n          ],\n          \"key_length\": \"8\",\n          \"ref\": [\n            \"b_test_b236603d0355.ba.batch_author_id\"\n          ],\n          \"rows_examined_per_scan\": 1,\n          \"rows_produced_per_join\": 1,\n          \"filtered\": \"100.00\",\n          \"cost_info\": {\n            \"read_cost\": \"0.25\",\n            \"eval_cost\": \"0.10\",\n            \"prefix_cost\": \"0.70\",\n            \"data_read_per_join\": \"4K\"\n          },\n          \"used_columns\": [\n            \"batch_author_id\",\n            \"status\"\n          ]\n        }\n      }\n    ]\n  }\n}",
+  "explain_trace": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"cost_info\": {\n      \"query_cost\": \"0.45\"\n    },\n    \"nested_loop\": [\n      {\n        \"table\": {\n          \"table_name\": \"er\",\n          \"access_type\": \"const\",\n          \"possible_keys\": [\n            \"uk_result_version\",\n            \"run_id\",\n            \"idx_result_run\"\n          ],\n          \"key\": \"uk_result_version\",\n          \"used_key_parts\": [\n            \"result_version_id\"\n          ],\n          \"key_length\": \"8\",\n          \"ref\": [\n            \"const\"\n          ],\n          \"rows_examined_per_scan\": 1,\n          \"rows_produced_per_join\": 1,\n          \"filtered\": \"100.00\",\n          \"cost_info\": {\n            \"read_cost\": \"0.00\",\n            \"eval_cost\": \"0.10\",\n            \"prefix_cost\": \"0.00\",\n            \"data_read_per_join\": \"440\"\n          },\n          \"used_columns\": [\n            \"run_id\",\n            \"result_version_id\"\n          ]\n        }\n      },\n      {\n        \"table\": {\n          \"table_name\": \"ri\",\n          \"access_type\": \"ref\",\n          \"possible_keys\": [\n            \"PRIMARY\",\n            \"run_id\"\n          ],\n          \"key\": \"run_id\",\n          \"used_key_parts\": [\n            \"run_id\"\n          ],\n          \"key_length\": \"8\",\n          \"ref\": [\n            \"const\"\n          ],\n          \"rows_examined_per_scan\": 2,\n          \"rows_produced_per_join\": 2,\n          \"filtered\": \"100.00\",\n          \"using_index\": true,\n          \"cost_info\": {\n            \"read_cost\": \"0.25\",\n            \"eval_cost\": \"0.20\",\n            \"prefix_cost\": \"0.45\",\n            \"data_read_per_join\": \"192\"\n          },\n          \"used_columns\": [\n            \"run_id\",\n            \"input_role\",\n            \"version_id\"\n          ]\n        }\n      }\n    ]\n  }\n}",
+  "result": "PASS"
+}

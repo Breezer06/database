@@ -1,0 +1,65 @@
+并发与验收说明
+
+自动方式
+按 README 运行 run_checks.py。它建立隔离数据库，保留真实结果 JSON。
+执行计划文件中的解释为预期分析，不能当作实际执行结果；E 需要保存运行输出及截图。
+
+手工方式前置
+仅在专用测试库执行夹具01 → 夹具02 → 04 → 05 → 06 → 夹具03。
+初始批次101，负责人1，作者1 2 3已确认，作者4未确认。
+SELECT * FROM v_batch_overview; 应显示3/4。
+CALL sp_submit_batch(101,1,@c,@m); SELECT @c,@m; 应为ERR_NOT_ALL_CONFIRMED。
+CALL sp_author_action(101,4,'confirm',NULL,@c,@m); SELECT @c,@m; 应为OK。
+以下每种竞争都从4/4及all_confirmed开始，分别用两个独立mysql客户端连接。
+
+场景一 提交先成功
+会话A手动展开提交事务，以便停在持锁点（不得在此事务内部调用自带事务的过程）：
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+START TRANSACTION;
+SELECT status FROM submission_batch WHERE batch_id=101 FOR UPDATE;
+SELECT COUNT(*) FROM batch_author ba JOIN author_confirmation ac ON ac.batch_author_id=ba.batch_author_id WHERE ba.batch_id=101 AND ac.status='confirmed';
+核对结果4，此时切换会话B：
+CALL sp_author_action(101,4,'withdraw',NULL,@c,@m);
+会话B应等待，返回会话A：
+UPDATE submission_batch SET status='pending_review',submitted_at=NOW(6),updated_at=NOW(6) WHERE batch_id=101;
+INSERT INTO operation_log(operator_id,object_type,object_id,action_type,operated_at,summary) VALUES(1,'submission_batch',101,'submit_review',NOW(6),JSON_OBJECT('test','manual submit winner'));
+COMMIT;
+回会话B执行SELECT @c,@m; 应为ERR_INVALID_STATE。
+核对：批次pending_review，仍4/4，仅一条submit_review日志。
+再次调用sp_submit_batch应返回ERR_ALREADY_SUBMITTED，不新增日志。
+
+场景二 撤回先成功
+请重新运行自动验收创建一个新隔离库，或重新创建专用夹具；不要对业务库强改历史状态。
+从4/4开始，会话A：
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+START TRANSACTION;
+SELECT status FROM submission_batch WHERE batch_id=101 FOR UPDATE;
+此时会话B：
+CALL sp_submit_batch(101,1,@c,@m);
+会话B等待，回会话A：
+UPDATE author_confirmation SET status='withdrawn',confirmed_at=NULL,operated_at=NOW(6),updated_at=NOW(6),operator_id=4 WHERE batch_author_id=1004;
+UPDATE submission_batch SET status='pending_confirm',updated_at=NOW(6) WHERE batch_id=101;
+COMMIT;
+会话B执行SELECT @c,@m; 应为ERR_NOT_ALL_CONFIRMED。
+核对：批次pending_confirm，3/4，无本次提交日志。
+
+说明
+上述手动赢家展开与过程相同的核心写入，以精确停在持锁点；实际服务调用两个过程，不能让客户端任意更新确认表。
+若赢家回滚，输家获得锁后重新判断，不强制按请求开始时间判胜负。
+若出现ERR_RETRY，整笔已回滚，重新读取状态后有限重试。不要盲目把ERR_DB当成功。
+
+E验收清单与预期
+T01 视图：3/4且多份材料不重复计数。
+T02 作者明细：4行，外部作者未确认仍展示；所内未完成论文查询非空。
+T03 结果追溯：结果206→运行301→代码202 数据203 配置204 日志205，参数环境齐全。
+T04 未全员提交、空名单、非负责人、非作者及空异议理由均被拒绝。
+T05 最后一人确认进入all_confirmed，提交进入pending_review。
+T06 重复确认不增审计，重复提交不增任务或提交日志。
+T07 在隔离库阻断提交日志插入，ERR_DB且状态与日志整体回滚。
+T08 三类变更后查operation_log，核对人员 对象 动作 时间 摘要。
+T09 两种并发顺序按上文运行，落败方返回码与最终状态一致。
+T10 新增代码V2后，旧结果仍追溯至代码V1，不引用最新版本。
+T11 04—06安装两次不报错，真实表结构映射经A复核。
+T12 保存两条EXPLAIN，解释索引字段顺序和小数据量全扫的原因。
+
+本文件给出预期结果；实际结果由execution_*.json和E的截图证据记录，不预填通过。

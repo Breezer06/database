@@ -1,0 +1,155 @@
+两条实际执行计划及分析
+MySQL 8.0.46，合成演示数据规模，仅解释访问方式，不主张耗时提升。
+
+explain
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "0.70"
+    },
+    "nested_loop": [
+      {
+        "table": {
+          "table_name": "ba",
+          "access_type": "ref",
+          "possible_keys": [
+            "idx_author_person"
+          ],
+          "key": "idx_author_person",
+          "used_key_parts": [
+            "person_id"
+          ],
+          "key_length": "8",
+          "ref": [
+            "const"
+          ],
+          "rows_examined_per_scan": 1,
+          "rows_produced_per_join": 1,
+          "filtered": "100.00",
+          "using_index": true,
+          "cost_info": {
+            "read_cost": "0.25",
+            "eval_cost": "0.10",
+            "prefix_cost": "0.35",
+            "data_read_per_join": "432"
+          },
+          "used_columns": [
+            "batch_author_id",
+            "batch_id",
+            "person_id"
+          ]
+        }
+      },
+      {
+        "table": {
+          "table_name": "ac",
+          "access_type": "eq_ref",
+          "possible_keys": [
+            "PRIMARY"
+          ],
+          "key": "PRIMARY",
+          "used_key_parts": [
+            "batch_author_id"
+          ],
+          "key_length": "8",
+          "ref": [
+            "b_test_b236603d0355.ba.batch_author_id"
+          ],
+          "rows_examined_per_scan": 1,
+          "rows_produced_per_join": 1,
+          "filtered": "100.00",
+          "cost_info": {
+            "read_cost": "0.25",
+            "eval_cost": "0.10",
+            "prefix_cost": "0.70",
+            "data_read_per_join": "4K"
+          },
+          "used_columns": [
+            "batch_author_id",
+            "status"
+          ]
+        }
+      }
+    ]
+  }
+}
+
+explain_trace
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "0.45"
+    },
+    "nested_loop": [
+      {
+        "table": {
+          "table_name": "er",
+          "access_type": "const",
+          "possible_keys": [
+            "uk_result_version",
+            "run_id",
+            "idx_result_run"
+          ],
+          "key": "uk_result_version",
+          "used_key_parts": [
+            "result_version_id"
+          ],
+          "key_length": "8",
+          "ref": [
+            "const"
+          ],
+          "rows_examined_per_scan": 1,
+          "rows_produced_per_join": 1,
+          "filtered": "100.00",
+          "cost_info": {
+            "read_cost": "0.00",
+            "eval_cost": "0.10",
+            "prefix_cost": "0.00",
+            "data_read_per_join": "440"
+          },
+          "used_columns": [
+            "run_id",
+            "result_version_id"
+          ]
+        }
+      },
+      {
+        "table": {
+          "table_name": "ri",
+          "access_type": "ref",
+          "possible_keys": [
+            "PRIMARY",
+            "run_id"
+          ],
+          "key": "run_id",
+          "used_key_parts": [
+            "run_id"
+          ],
+          "key_length": "8",
+          "ref": [
+            "const"
+          ],
+          "rows_examined_per_scan": 2,
+          "rows_produced_per_join": 2,
+          "filtered": "100.00",
+          "using_index": true,
+          "cost_info": {
+            "read_cost": "0.25",
+            "eval_cost": "0.20",
+            "prefix_cost": "0.45",
+            "data_read_per_join": "192"
+          },
+          "used_columns": [
+            "run_id",
+            "input_role",
+            "version_id"
+          ]
+        }
+      }
+    ]
+  }
+}
+
+作者待办按idx_author_person(person_id,batch_id)定位作者，确认表通过PRIMARY匹配；结果先经uk_result_version唯一定位，再按输入表的run_id外键支持索引连接（主键左前缀也可作为候选）。具体访问方式以以上服务器输出为准。
