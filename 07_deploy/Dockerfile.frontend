@@ -1,0 +1,3 @@
+FROM nginx:alpine
+COPY 03_frontend/index.html 03_frontend/style.css 03_frontend/app.js 03_frontend/python-api.js 03_frontend/config.js 03_frontend/mock.js 03_frontend/*.webp /usr/share/nginx/html/
+

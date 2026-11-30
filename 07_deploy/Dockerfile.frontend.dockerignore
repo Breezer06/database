@@ -1,0 +1,11 @@
+**
+!07_deploy/
+!07_deploy/Dockerfile.frontend
+!03_frontend/
+!03_frontend/index.html
+!03_frontend/style.css
+!03_frontend/app.js
+!03_frontend/config.js
+!03_frontend/mock.js
+!03_frontend/*.webp
+!03_frontend/python-api.js
