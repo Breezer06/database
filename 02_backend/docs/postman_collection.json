@@ -1,0 +1,1423 @@
+{
+  "info": {
+    "name": "科研论文原始数据汇交管理平台 · 服务端 C",
+    "description": "由 OpenAPI 自动生成，与实现一致。演示账号见 02_backend/README.md。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8848"
+    },
+    {
+      "key": "person_id",
+      "value": "2",
+      "description": "当前操作人 person_id：1管理员 2负责人 3/4共同作者 5外部 6使用者"
+    }
+  ],
+  "item": [
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/auth/login",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "\n标签: 认证与组织",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"string\",\n  \"password\": \"string\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List Institutes",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/institutes",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "institutes"
+          ]
+        },
+        "description": "\n标签: 认证与组织"
+      }
+    },
+    {
+      "name": "Create Institute",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/institutes",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "institutes"
+          ]
+        },
+        "description": "\n标签: 认证与组织",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"string\",\n  \"intro\": \"string\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List Persons",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/institutes/:iid/persons",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "institutes",
+            ":iid",
+            "persons"
+          ]
+        },
+        "description": "\n标签: 认证与组织"
+      }
+    },
+    {
+      "name": "Create Person",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/persons",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "persons"
+          ]
+        },
+        "description": "\n标签: 认证与组织",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"institute_id\": 0,\n  \"name\": \"string\",\n  \"employee_no\": \"string\",\n  \"contact\": \"string\",\n  \"category\": \"string\",\n  \"title_or_grade\": \"string\",\n  \"is_external\": 0\n}"
+        }
+      }
+    },
+    {
+      "name": "Create Account",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/accounts",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "accounts"
+          ]
+        },
+        "description": "\n标签: 认证与组织",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"person_id\": 0,\n  \"username\": \"string\",\n  \"password\": \"string\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Set Enabled",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/accounts/:account_id/enabled",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "accounts",
+            ":account_id",
+            "enabled"
+          ]
+        },
+        "description": "\n标签: 认证与组织"
+      }
+    },
+    {
+      "name": "Grant Role",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/roles/grant",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "roles",
+            "grant"
+          ]
+        },
+        "description": "\n标签: 认证与组织",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"account_id\": 0,\n  \"role\": \"string\",\n  \"scope_id\": 0\n}"
+        }
+      }
+    },
+    {
+      "name": "Revoke Role",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/roles/revoke",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "roles",
+            "revoke"
+          ]
+        },
+        "description": "\n标签: 认证与组织",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"account_id\": 0,\n  \"role\": \"string\",\n  \"scope_id\": 0\n}"
+        }
+      }
+    },
+    {
+      "name": "Create Paper",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/papers",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "papers"
+          ]
+        },
+        "description": "\n标签: 论文与材料",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"institute_id\": 0,\n  \"title\": \"string\",\n  \"abstract\": \"string\",\n  \"keywords\": \"string\",\n  \"research_field\": \"string\",\n  \"venue\": \"string\",\n  \"submission_status\": \"string\",\n  \"doi\": \"string\",\n  \"visibility\": \"string\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List Papers",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/papers",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "papers"
+          ]
+        },
+        "description": "\n标签: 论文与材料"
+      }
+    },
+    {
+      "name": "Get Paper",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/papers/:pid",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "papers",
+            ":pid"
+          ]
+        },
+        "description": "\n标签: 论文与材料"
+      }
+    },
+    {
+      "name": "Add Author",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/papers/:pid/authors",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "papers",
+            ":pid",
+            "authors"
+          ]
+        },
+        "description": "\n标签: 论文与材料",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"person_id\": 0,\n  \"author_order\": 0,\n  \"is_corresponding\": 0,\n  \"affiliation\": \"string\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Remove Author",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/papers/:pid/authors/:person_id",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "papers",
+            ":pid",
+            "authors",
+            ":person_id"
+          ]
+        },
+        "description": "\n标签: 论文与材料"
+      }
+    },
+    {
+      "name": "Create Material",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/materials",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "materials"
+          ]
+        },
+        "description": "\n标签: 论文与材料",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"paper_id\": 0,\n  \"name\": \"string\",\n  \"material_type\": \"string\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List Materials",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/papers/:pid/materials",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "papers",
+            ":pid",
+            "materials"
+          ]
+        },
+        "description": "\n标签: 论文与材料"
+      }
+    },
+    {
+      "name": "Upload Version",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/materials/:mid/versions",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "materials",
+            ":mid",
+            "versions"
+          ]
+        },
+        "description": "上传即计算 SHA-256 并入库；新版本单独成行，历史版本不可覆盖。\n标签: 论文与材料"
+      }
+    },
+    {
+      "name": "List Versions",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/materials/:mid/versions",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "materials",
+            ":mid",
+            "versions"
+          ]
+        },
+        "description": "\n标签: 论文与材料"
+      }
+    },
+    {
+      "name": "Sha Of",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/materials/:mid/sha256",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "materials",
+            ":mid",
+            "sha256"
+          ]
+        },
+        "description": "\n标签: 论文与材料"
+      }
+    },
+    {
+      "name": "List Batches",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/papers/:pid/batches",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "papers",
+            ":pid",
+            "batches"
+          ]
+        },
+        "description": "\n标签: 批次与审核"
+      }
+    },
+    {
+      "name": "Get Batch",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/batches/:bid",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "batches",
+            ":bid"
+          ]
+        },
+        "description": "\n标签: 批次与审核"
+      }
+    },
+    {
+      "name": "Start Confirm",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/papers/:pid/batches/start",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "papers",
+            ":pid",
+            "batches",
+            "start"
+          ]
+        },
+        "description": "发起确认：冻结论文信息、作者名单顺序、公开范围、材料与实验版本快照。\n标签: 批次与审核"
+      }
+    },
+    {
+      "name": "Confirm",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/batches/:bid/confirm",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "batches",
+            ":bid",
+            "confirm"
+          ]
+        },
+        "description": "\n标签: 批次与审核",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"string\",\n  \"opinion\": \"string\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Progress",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/batches/:bid/progress",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "batches",
+            ":bid",
+            "progress"
+          ]
+        },
+        "description": "\n标签: 批次与审核"
+      }
+    },
+    {
+      "name": "Submit",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/batches/:bid/submit",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "batches",
+            ":bid",
+            "submit"
+          ]
+        },
+        "description": "提交审核：全员确认 + 状态合法 + 状态更新 + 日志在同一事务内完成。\n标签: 批次与审核"
+      }
+    },
+    {
+      "name": "Accept Review",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/batches/:bid/accept",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "batches",
+            ":bid",
+            "accept"
+          ]
+        },
+        "description": "\n标签: 批次与审核"
+      }
+    },
+    {
+      "name": "Review",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/batches/:bid/review",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "batches",
+            ":bid",
+            "review"
+          ]
+        },
+        "description": "管理员作出通过或退回决定：审核记录写入与状态更新原子化。\n标签: 批次与审核",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"string\",\n  \"opinion\": \"string\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Withdraw",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/batches/:bid/withdraw",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "batches",
+            ":bid",
+            "withdraw"
+          ]
+        },
+        "description": "负责人整体撤回：仅三状态可撤；审核中须由管理员退回处理。\n标签: 批次与审核"
+      }
+    },
+    {
+      "name": "Institute Pending",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/institutes/:iid/pending",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "institutes",
+            ":iid",
+            "pending"
+          ]
+        },
+        "description": "管理员看板：本所汇交进度 + 已确认/总人数/未确认/异议人员。\n标签: 批次与审核"
+      }
+    },
+    {
+      "name": "My Todo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/todo/:person_id",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "todo",
+            ":person_id"
+          ]
+        },
+        "description": "\n标签: 批次与审核"
+      }
+    },
+    {
+      "name": "Create Task",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/experiments/tasks",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "experiments",
+            "tasks"
+          ]
+        },
+        "description": "\n标签: 实验追溯",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"paper_id\": 0,\n  \"title\": \"string\",\n  \"purpose\": \"string\",\n  \"plan\": \"string\",\n  \"metric\": \"string\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List Tasks",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/papers/:pid/experiments",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "papers",
+            ":pid",
+            "experiments"
+          ]
+        },
+        "description": "\n标签: 实验追溯"
+      }
+    },
+    {
+      "name": "Create Run",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/experiments/runs",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "experiments",
+            "runs"
+          ]
+        },
+        "description": "登记运行：所引用的代码/数据/日志版本必须存在且类型正确。\n标签: 实验追溯",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"task_id\": 0,\n  \"code_version_id\": 0,\n  \"data_version_id\": 0,\n  \"params\": \"string\",\n  \"env\": \"string\",\n  \"log_version_id\": 0,\n  \"start_at\": \"string\",\n  \"end_at\": \"string\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Add Result",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/experiments/results",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "experiments",
+            "results"
+          ]
+        },
+        "description": "\n标签: 实验追溯",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"run_id\": 0,\n  \"result_version_id\": 0,\n  \"metric_values\": \"string\",\n  \"figure_no\": \"string\",\n  \"conclusion\": \"string\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Trace",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/results/:result_id/trace",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "results",
+            ":result_id",
+            "trace"
+          ]
+        },
+        "description": "\n标签: 实验追溯"
+      }
+    },
+    {
+      "name": "Trace All",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/papers/:pid/trace",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "papers",
+            ":pid",
+            "trace"
+          ]
+        },
+        "description": "\n标签: 实验追溯"
+      }
+    },
+    {
+      "name": "Apply",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/access/requests",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "access",
+            "requests"
+          ]
+        },
+        "description": "\n标签: 共享与访问",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"material_version_id\": 0,\n  \"reason\": \"string\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List Requests",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/institutes/:iid/access-requests",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "institutes",
+            ":iid",
+            "access-requests"
+          ]
+        },
+        "description": "\n标签: 共享与访问"
+      }
+    },
+    {
+      "name": "Decide",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/access/requests/:rid/decide",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "access",
+            "requests",
+            ":rid",
+            "decide"
+          ]
+        },
+        "description": "\n标签: 共享与访问",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"string\",\n  \"note\": \"string\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Download",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/materials/versions/:vid/download",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "materials",
+            "versions",
+            ":vid",
+            "download"
+          ]
+        },
+        "description": "下载接口检查实际权限。受限版本必须逐版本授权，不因材料更新自动扩大。\n标签: 共享与访问"
+      }
+    },
+    {
+      "name": "Check Permission",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/materials/versions/:vid/permission",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "materials",
+            "versions",
+            ":vid",
+            "permission"
+          ]
+        },
+        "description": "供验收脚本核对：返回该人对此版本是否有下载权及依据。\n标签: 共享与访问"
+      }
+    },
+    {
+      "name": "My Grants",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/persons/:who/grants",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "persons",
+            ":who",
+            "grants"
+          ]
+        },
+        "description": "\n标签: 共享与访问"
+      }
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/api/v1/health",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "health"
+          ]
+        },
+        "description": "\n标签: "
+      }
+    },
+    {
+      "name": "Root",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Person-Id",
+            "value": "{{person_id}}",
+            "description": "Mock 阶段身份注入；登录后改为 Bearer Token"
+          }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8848/",
+          "host": [
+            "http://127.0.0.1:8848"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "description": "\n标签: "
+      }
+    }
+  ]
+}
