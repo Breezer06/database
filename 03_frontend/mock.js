@@ -1,5 +1,8 @@
 (() => {
-const key = 'research-deposit-demo-v1';
+const fixtureKey=window.CONFIG?.dataset?.key;
+const key=fixtureKey||'research-deposit-demo-v1';
+const filePrefix=fixtureKey?fixtureKey+':file:':'deposit-file:';
+const storedState=()=>localStorage.getItem(key)||(fixtureKey?localStorage.getItem(key+':baseline'):null)||JSON.stringify(initial());
 const people = ['许知行','林清禾','周予安','陈思远','沈文静','顾研','宋宁'].map((name,i)=>({id:String(i+1),name,number:'R'+(101+i),affiliation:i===3?'海东大学':'计算科学研究所',category:i===3?'外部':'内部',active:true}));
 const identities = ['owner','author1','author2','external','admin','user','editor'].map((username,i)=>({username,id:String(i+1),name:people[i].name,role:['owner','author','author','author','admin','user','editor'][i]}));
 const authors = people.slice(0,4).map((p,i)=>({person_id:p.id,name:p.name,affiliation:p.affiliation,order:i+1,corresponding:i===0}));
@@ -69,7 +72,7 @@ function actions(b,p,u){
 }
 function summary(b,p,u){return {...b,title:b.snapshot.paper.title,confirmed_count:b.confirmations.filter(c=>c.status==='confirmed').length,author_count:b.snapshot.authors.length,allowed_actions:actions(b,p,u)};}
 window.mockRequest=async (method,path,body,u)=>{
- const state=JSON.parse(localStorage.getItem(key)||JSON.stringify(initial()));
+ const state=JSON.parse(storedState());
  const save=()=>localStorage.setItem(key,JSON.stringify(state));
  const url=new URL(path,'https://local.invalid');
  const [,resource,id,action]=url.pathname.split('/');
@@ -99,7 +102,7 @@ window.mockRequest=async (method,path,body,u)=>{
    const username=String(body.username||'').trim(), real_name=String(body.real_name||'').trim(), password=body.password;
    check(/^[A-Za-z0-9_.-]{3,32}$/.test(username)&&real_name&&real_name.length<=60&&typeof password==='string'&&password.length>=8&&password.length<=128,'ERR_VALIDATION','请检查账号名、真实姓名和密码长度。');
    const salt=uid(), hash=await derivePassword(password,salt);
-   const fresh=JSON.parse(localStorage.getItem(key)||JSON.stringify(initial()));
+   const fresh=JSON.parse(storedState());
    fresh.registrations??=[];
    check(!fresh.accounts.some(a=>a.username.toLowerCase()===username.toLowerCase())&&!fresh.registrations.some(r=>r.username.toLowerCase()===username.toLowerCase()&&r.status==='pending'),'ERR_DUPLICATE','此账号名已使用或已有待审核申请。');
    fresh.registrations.push({id:uid(),username,real_name,credential:{salt,hash},status:'pending',created_at:now()});
@@ -126,7 +129,7 @@ window.mockRequest=async (method,path,body,u)=>{
    }
    check(method==='GET'&&!id,'ERR_NOT_FOUND','接口不存在。');
  }
- if(resource==='reset'){if(body.scenario==='archived')localStorage.setItem(key,JSON.stringify(archivedExample()));else localStorage.removeItem(key);for(const k of Object.keys(localStorage))if(k.startsWith('deposit-file:'))localStorage.removeItem(k);return {};}
+ if(resource==='reset'){if(!fixtureKey&&body.scenario==='archived')localStorage.setItem(key,JSON.stringify(archivedExample()));else localStorage.removeItem(key);for(const k of Object.keys(localStorage))if(k.startsWith(filePrefix))localStorage.removeItem(k);return {};}
  if(resource==='batches'&&id){
    const b=find(state.batches,id),p=project(b.paper_id);
    deny(isAdmin||edits(p)||b.snapshot.authors.some(a=>a.person_id===u.id));
@@ -146,7 +149,7 @@ window.mockRequest=async (method,path,body,u)=>{
  }
  if(resource==='versions'&&id&&action==='download'){
    const v=find(state.versions,id);deny(canDownload(v));
-   const saved=localStorage.getItem('deposit-file:'+id);
+   const saved=localStorage.getItem(filePrefix+id);
    if(saved)return {blob:await (await fetch(saved)).blob(),filename:v.filename};
    return {blob:new Blob([v.content||'demo sample\n']),filename:v.filename};
  }
@@ -219,10 +222,10 @@ window.mockRequest=async (method,path,body,u)=>{
    check(crypto.subtle,'ERR_UPLOAD_CONTEXT','请通过 localhost 打开页面后上传。');
    const sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
    const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});
-   const fresh=JSON.parse(localStorage.getItem(key)||JSON.stringify(initial()));
+   const fresh=JSON.parse(storedState());
    const version=Math.max(0,...fresh.versions.filter(v=>v.material_id===m.id).map(v=>v.version))+1;
    const v={id:uid(),material_id:m.id,version,filename:file.name,format:file.name.split('.').pop(),size:file.size,sha256,storage_key:m.id+'/'+version,uploader:u.name,created_at:now(),notes:body.get('notes')};
-   localStorage.setItem('deposit-file:'+v.id,data);
+   localStorage.setItem(filePrefix+v.id,data);
    fresh.versions.push(v);localStorage.setItem(key,JSON.stringify(fresh));return v;
  }else if(resource==='batches'){
    const p=project(body.paper_id);deny(owns(p));

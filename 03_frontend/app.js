@@ -3,7 +3,8 @@ const config=window.CONFIG;
 const mock=config.mode==='mock';
 const python=config.mode==='python';
 const app=document.querySelector('#app'), dialog=document.querySelector('#dialog'), notice=document.querySelector('#notice');
-const sessionKey='deposit-session-'+config.mode;
+const fixture=config.dataset;
+const sessionKey='deposit-session-'+(fixture?.key||config.mode);
 let session, renderId=0, timer;
 try{session=JSON.parse(sessionStorage.getItem(sessionKey)||'null');}catch{sessionStorage.removeItem(sessionKey);}
 const user=()=>session?.user;
@@ -126,11 +127,15 @@ function passwordControl(id,autocomplete,minlength=''){
  return '<div class="password-field"><input id="'+id+'" name="password" type="password" autocomplete="'+autocomplete+'" '+minlength+' required><button type="button" data-password="'+id+'" aria-controls="'+id+'">显示密码</button></div>';
 }
 function login(path){
+ if(fixture&&(!fixture.canPlay||!localStorage.getItem(fixture.key+':baseline'))){
+   app.innerHTML='<main class="auth-card"><h1>研档测试数据</h1><p>'+(fixture.canPlay?'请先从测试数据总览启用功能档。':'此档位提供分页查阅，请用功能档体验业务操作。')+'</p><a href="/dataset">打开测试数据总览</a></main>';
+   return;
+ }
  const demo=mock&&path==='/demo', registering=!python&&path==='/register';
  const current=demo?'/demo':registering?'/register':'/login';
  const entries=[['/login','登录平台'],...(!python?[['/register','申请注册']]:[]),...(mock?[['/demo','进入演示']]:[])];
- const navigation=entries.map(([route,label])=>'<a href="#'+route+'"'+(route===current?' aria-current="page"':'')+'>'+label+'</a>').join('');
- const formHtml=demo?'<div class="toolbar">'+demoAccounts.map(([id,label])=>btn(label,()=>signIn(id,'demo123'))).join('')+'</div>':
+ const navigation=entries.map(([route,label])=>'<a href="#'+route+'"'+(route===current?' aria-current="page"':'')+'>'+label+'</a>').join('')+(fixture?'<a href="/dataset">测试数据总览</a>':'');
+ const formHtml=demo?'<div class="toolbar">'+(fixture?demoAccounts.map(([id,label])=>[id==='user'?'reader':id,label]):demoAccounts).map(([id,label])=>btn(label,()=>signIn(id,'demo123'))).join('')+'</div>':
  '<form id="login"><div class="auth-fields"><label for="auth-username">账号名</label><input id="auth-username" name="username" autocomplete="username" '+(registering?'maxlength="32" pattern="[A-Za-z0-9_.\\-]{3,32}" title="3–32 位字母、数字、下划线、点或连字符"':'')+' required>'+
  (registering?'<label for="auth-name">真实姓名</label><input id="auth-name" name="real_name" autocomplete="name" maxlength="60" required>':'')+
  '<label for="auth-password">密码</label>'+passwordControl('auth-password',registering?'new-password':'current-password',registering?'minlength="8" maxlength="128"':'')+'</div>'+
@@ -375,7 +380,7 @@ async function render(){
  const isAdmin=hasRole('admin');
  const nav=navItems.filter(([p])=>p!=='/organization'||isAdmin);
  const section=sectionFor(path);
- app.innerHTML='<div class="layout" data-section="'+section+'"><aside>'+brand+'<nav aria-label="主导航">'+nav.map(item=>navLink(item,section)).join('')+'</nav></aside><div><header><span class="pill '+(mock?'warn':'ok')+'">'+(mock?'演示数据':python?'Python 本地联调':'接口模式')+'</span><div class="toolbar"><span>'+e(user().name)+' · '+e(roleList(user()).map(role=>roles[role]||role).join('、'))+'</span>'+(mock?btn('重置演示',()=>form('重置演示',[choose('scenario','选择演示场景',[['review','示例一 · 作者确认与重新送审'],['archived','示例二 · 归档共享与版本追溯']])],{scenario:'review'},body=>request('POST','/reset',body),'将覆盖当前浏览器中的演示进度和已上传文件。','加载演示场景')):'')+btn(mock?'切换账号':'退出登录',()=>{setSession(null);location.hash='/login';})+'</div></header><main aria-busy="true">正在加载…</main></div></div>';
+ app.innerHTML='<div class="layout" data-section="'+section+'"><aside>'+brand+'<nav aria-label="主导航">'+nav.map(item=>navLink(item,section)).join('')+'</nav></aside><div><header><span class="pill '+(mock?'warn':'ok')+'">'+(fixture?'功能测试数据':mock?'演示数据':python?'Python 本地联调':'接口模式')+'</span><div class="toolbar"><span>'+e(user().name)+' · '+e(roleList(user()).map(role=>roles[role]||role).join('、'))+'</span>'+(fixture?'<a href="/dataset">测试数据总览</a>'+btn('恢复原始测试数据',()=>confirmAction('恢复原始测试数据','只清理本浏览器对当前测试夹具的修改。','/reset')):mock?btn('重置演示',()=>form('重置演示',[choose('scenario','选择演示场景',[['review','示例一 · 作者确认与重新送审'],['archived','示例二 · 归档共享与版本追溯']])],{scenario:'review'},body=>request('POST','/reset',body),'将覆盖当前浏览器中的演示进度和已上传文件。','加载演示场景')):'')+btn(mock?'切换账号':'退出登录',()=>{setSession(null);location.hash='/login';})+'</div></header><main aria-busy="true">正在加载…</main></div></div>';
  const main=app.querySelector('main');
  try{
    let html;

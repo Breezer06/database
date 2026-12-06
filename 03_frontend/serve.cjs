@@ -8,6 +8,14 @@ for(const section of ['workspace','papers','batches','experiments','sharing','or
 }
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webp':'image/webp'};
 const python = process.argv.includes('--python');
+const datasetFlag=process.argv.find(x=>x.startsWith('--dataset-file='));
+const datasetMode=process.argv.includes('--dataset')||!!datasetFlag;
+if(datasetMode&&python)throw Error('--dataset 和 --python 请用两个不同的本机端口分别启动。');
+const testDir=path.resolve(__dirname,'../05_test/d_dataset');
+const dataset=datasetMode?require('./dataset-store.cjs').openDataset(
+  datasetFlag?path.resolve(datasetFlag.slice('--dataset-file='.length)):path.join(testDir,'functional.json'),
+  path.join(testDir,'coverage.csv'),testDir):null;
+const datasetFiles={'/dataset':'dataset.html','/dataset.html':'dataset.html','/dataset.js':'dataset.js','/dataset.css':'dataset.css'};
 function checkedPort(name,fallback){
   const value=process.env[name]??String(fallback);
   if(!/^\d+$/.test(value)||Number(value)<1||Number(value)>65535)throw new Error(name+' 必须为 1–65535 的整数端口。');
@@ -63,23 +71,36 @@ function proxy(req,res){
 }
 const server=http.createServer(async (req,res)=>{
   if(!req.url?.startsWith('/')||req.url.startsWith('//')){res.writeHead(400).end();return;}
-  let pathname;
-  try{pathname=new URL(req.url,'http://localhost').pathname;}catch{res.writeHead(400).end();return;}
+  let pathname,u;
+  try{u=new URL(req.url,'http://localhost');pathname=u.pathname;}catch{res.writeHead(400).end();return;}
+  if(dataset&&(pathname.startsWith('/__dataset/')||Object.hasOwn(datasetFiles,pathname))){
+    if(!localHosts.has(req.headers.host)||req.headers.origin&&req.headers.origin!=='http://'+req.headers.host){
+      jsonError(res,403,'测试数据只允许本机访问。');return;
+    }
+    if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{'Allow':'GET, HEAD'}).end();return;}
+    if(pathname.startsWith('/__dataset/'))return dataset.request(req,res,u);
+  }
   if(python&&pathname.startsWith('/api/v1/'))return proxy(req,res);
-  if(python&&pathname==='/config.js'&&['GET','HEAD'].includes(req.method)){
+  if((python||dataset)&&pathname==='/config.js'&&['GET','HEAD'].includes(req.method)){
     res.writeHead(200,{'Content-Type':types['.js'],'Cache-Control':'no-store'});
-    res.end(req.method==='HEAD'?undefined:'window.CONFIG={mode:"python",apiBase:"/api/v1"};');
+    const source=python?'window.CONFIG={mode:"python",apiBase:"/api/v1"};':
+      'window.CONFIG='+JSON.stringify({mode:'mock',apiBase:'/api/v1',dataset:{key:dataset.key,canPlay:dataset.canPlay}})+';';
+    res.end(req.method==='HEAD'?undefined:source);
     return;
   }
-  const file=files[pathname];
+  const file=Object.hasOwn(files,pathname)?files[pathname]:dataset&&Object.hasOwn(datasetFiles,pathname)?datasetFiles[pathname]:null;
   if(!file || !['GET','HEAD'].includes(req.method)){res.writeHead(404).end();return;}
   try{
     const body=await fs.readFile(path.join(__dirname,file));
-    res.writeHead(200,{'Content-Type':types[path.extname(file)],'Cache-Control':'no-store'});
+    const headers={'Content-Type':types[path.extname(file)],'Cache-Control':'no-store'};
+    if(dataset&&Object.hasOwn(datasetFiles,pathname))Object.assign(headers,{
+      'Content-Security-Policy':"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+      'X-Content-Type-Options':'nosniff'});
+    res.writeHead(200,headers);
     res.end(req.method==='HEAD'?undefined:body);
   }catch{res.writeHead(500).end('Unable to read frontend file');}
 });
-server.listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+port));
+server.listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+port+(dataset?'/dataset':'')));
 
 
 
