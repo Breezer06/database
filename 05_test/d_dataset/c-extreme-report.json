@@ -1,0 +1,54 @@
+{
+  "profile": "extreme",
+  "seed": 20261206,
+  "counts": {
+    "institute": 3,
+    "person": 73,
+    "account": 73,
+    "role_grant": 65943,
+    "paper": 1000,
+    "paper_author": 63936,
+    "material": 9000,
+    "material_version": 71937,
+    "experiment_task": 1000,
+    "experiment_run": 7993,
+    "experiment_result": 7993,
+    "batch": 7992,
+    "batch_author_snapshot": 511488,
+    "batch_material_snapshot": 71928,
+    "confirmation": 511488,
+    "confirmation_log": 350300,
+    "review": 4883,
+    "access_request": 4,
+    "access_grant": 2,
+    "registration": 3,
+    "operation_log": 447549
+  },
+  "integrity_check": "ok",
+  "foreign_key_check": "ok",
+  "case": {
+    "submit": {
+      "paper_id": 2,
+      "batch_id": 16,
+      "institute_id": 2,
+      "owner_username": "owner",
+      "last_author_username": "collab64",
+      "admin_username": "otheradmin",
+      "different_institute_admin": "admin"
+    },
+    "share": {
+      "paper_id": 9,
+      "archive_batch_id": 72,
+      "version_id": 642,
+      "older_version_id": 579,
+      "result_id": 72,
+      "institute_id": 3,
+      "admin_username": "dual",
+      "approved_username": "reader",
+      "pending_username": "reader2",
+      "request_id": 1
+    }
+  },
+  "all_accounts_use": "demo123 （registered 账号使用功能 JSON 的 meta.testPassword）",
+  "c_schema_sha256": "c98e5d943946c0ba628474719cae114f408dda90230eb5ed44413e026c5362e1"
+}

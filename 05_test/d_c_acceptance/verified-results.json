@@ -1,0 +1,287 @@
+{
+  "environment": "单机一次性 C 原版 FastAPI/SQLite；读取经过 D 本地代理；未测试共享 MySQL 与线上延迟",
+  "frontend_browser": {
+    "result": "pass",
+    "covered": [
+      "登录",
+      "作者确认",
+      "送审与归档",
+      "指定版本审批和实际下载",
+      "结果追溯",
+      "运行起止时间校验和持久化"
+    ]
+  },
+  "original_c_tests": {
+    "functional_pass": 36,
+    "concurrency_and_rollback_pass": 9
+  },
+  "d_c_seed_http_tests_pass": 12,
+  "boundary": {
+    "batch_id": 2,
+    "checked": [
+      "3/4 服务端拒绝，且批次状态未更改",
+      "最后一位作者确认后变为 4/4",
+      "4/4 负责人送审成功",
+      "两个账号从同一服务读取到待审核状态"
+    ],
+    "rejected_http": 409,
+    "submitted_http": 200,
+    "persisted_submit_audit_rows": 1
+  },
+  "contention": {
+    "batch_id": 1,
+    "attempts": 64,
+    "winner": "submit",
+    "final_status": "pending_review",
+    "outcomes": {
+      "submit:200:OK": 1,
+      "withdraw_confirm:409:ERR_ILLEGAL_TRANSITION": 32,
+      "submit:409:ERR_ILLEGAL_TRANSITION": 31
+    },
+    "persisted_winning_audit_rows": 1
+  },
+  "functional_read_load": {
+    "concurrency": 32,
+    "warmup_excluded": true,
+    "elapsed_ms": 9875.98,
+    "requests_per_s": 506.28,
+    "requests": 5000,
+    "ok": 5000,
+    "failed": 0,
+    "failures": {},
+    "success_ms": {
+      "p50": 51.72,
+      "p95": 132.25,
+      "p99": 168.08,
+      "max": 219.54
+    },
+    "routes": [
+      {
+        "scenario": "论文列表",
+        "requests": 715,
+        "ok": 715,
+        "failed": 0,
+        "failures": {},
+        "success_ms": {
+          "p50": 100.85,
+          "p95": 146.09,
+          "p99": 177.52,
+          "max": 214.7
+        }
+      },
+      {
+        "scenario": "个人待办",
+        "requests": 715,
+        "ok": 715,
+        "failed": 0,
+        "failures": {},
+        "success_ms": {
+          "p50": 33.49,
+          "p95": 55.43,
+          "p99": 88.3,
+          "max": 124.65
+        }
+      },
+      {
+        "scenario": "论文详情",
+        "requests": 714,
+        "ok": 714,
+        "failed": 0,
+        "failures": {},
+        "success_ms": {
+          "p50": 53.6,
+          "p95": 86.82,
+          "p99": 117.66,
+          "max": 149.03
+        }
+      },
+      {
+        "scenario": "论文材料",
+        "requests": 714,
+        "ok": 714,
+        "failed": 0,
+        "failures": {},
+        "success_ms": {
+          "p50": 62.57,
+          "p95": 96.81,
+          "p99": 123.66,
+          "max": 176.31
+        }
+      },
+      {
+        "scenario": "批次列表",
+        "requests": 714,
+        "ok": 714,
+        "failed": 0,
+        "failures": {},
+        "success_ms": {
+          "p50": 29.98,
+          "p95": 50.75,
+          "p99": 84.84,
+          "max": 98.7
+        }
+      },
+      {
+        "scenario": "实验索引",
+        "requests": 714,
+        "ok": 714,
+        "failed": 0,
+        "failures": {},
+        "success_ms": {
+          "p50": 29.28,
+          "p95": 48.43,
+          "p99": 80.02,
+          "max": 97.82
+        }
+      },
+      {
+        "scenario": "批次快照",
+        "requests": 714,
+        "ok": 714,
+        "failed": 0,
+        "failures": {},
+        "success_ms": {
+          "p50": 116.93,
+          "p95": 167.55,
+          "p99": 199.23,
+          "max": 219.54
+        }
+      }
+    ]
+  },
+  "extreme_dataset": {
+    "paper": 1000,
+    "batch": 7992,
+    "material_version": 71937,
+    "confirmation": 511488
+  },
+  "extreme_read_load": {
+    "concurrency": 64,
+    "warmup_excluded": true,
+    "elapsed_ms": 149563.12,
+    "requests_per_s": 33.43,
+    "requests": 5000,
+    "ok": 5000,
+    "failed": 0,
+    "failures": {},
+    "success_ms": {
+      "p50": 995.49,
+      "p95": 7480.6,
+      "p99": 7759.76,
+      "max": 8986.51
+    },
+    "routes": [
+      {
+        "scenario": "论文列表",
+        "requests": 715,
+        "ok": 715,
+        "failed": 0,
+        "failures": {},
+        "success_ms": {
+          "p50": 7386.45,
+          "p95": 7812.07,
+          "p99": 8010.22,
+          "max": 8986.51
+        }
+      },
+      {
+        "scenario": "个人待办",
+        "requests": 715,
+        "ok": 715,
+        "failed": 0,
+        "failures": {},
+        "success_ms": {
+          "p50": 1315.97,
+          "p95": 1480.25,
+          "p99": 1656.97,
+          "max": 2784.51
+        }
+      },
+      {
+        "scenario": "论文详情",
+        "requests": 714,
+        "ok": 714,
+        "failed": 0,
+        "failures": {},
+        "success_ms": {
+          "p50": 996.29,
+          "p95": 1171.5,
+          "p99": 1334.36,
+          "max": 2584.78
+        }
+      },
+      {
+        "scenario": "论文材料",
+        "requests": 714,
+        "ok": 714,
+        "failed": 0,
+        "failures": {},
+        "success_ms": {
+          "p50": 780.1,
+          "p95": 939.93,
+          "p99": 1171.49,
+          "max": 2282.61
+        }
+      },
+      {
+        "scenario": "批次列表",
+        "requests": 714,
+        "ok": 714,
+        "failed": 0,
+        "failures": {},
+        "success_ms": {
+          "p50": 788.93,
+          "p95": 947.67,
+          "p99": 1161.55,
+          "max": 2253.71
+        }
+      },
+      {
+        "scenario": "实验索引",
+        "requests": 714,
+        "ok": 714,
+        "failed": 0,
+        "failures": {},
+        "success_ms": {
+          "p50": 786.72,
+          "p95": 923.09,
+          "p99": 1097.1,
+          "max": 2185.79
+        }
+      },
+      {
+        "scenario": "批次快照",
+        "requests": 714,
+        "ok": 714,
+        "failed": 0,
+        "failures": {},
+        "success_ms": {
+          "p50": 1350.86,
+          "p95": 1533.01,
+          "p99": 1702.8,
+          "max": 2895.65
+        }
+      }
+    ]
+  },
+  "b_mysql_fixture": {
+    "version": "8.0.46",
+    "scope": "独立夹具、离线执行；不是共享 MySQL",
+    "raw_counts": {
+      "papers": 12,
+      "batches": 11,
+      "batch_authors": 44,
+      "materials": 72,
+      "versions": 73,
+      "results": 11
+    },
+    "boundary_procedure": [
+      "ERR_NOT_ALL_CONFIRMED",
+      "OK",
+      "OK",
+      "pending_review"
+    ],
+    "audit_total_after_import_and_script": 108,
+    "procedure_validation_note": "临时引导 SQL 指定本机定义者；仓库 B SQL 未改动"
+  }
+}

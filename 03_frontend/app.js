@@ -4,7 +4,8 @@ const mock=config.mode==='mock';
 const python=config.mode==='python';
 const app=document.querySelector('#app'), dialog=document.querySelector('#dialog'), notice=document.querySelector('#notice');
 const sessionKey='deposit-session-'+config.mode;
-let session=JSON.parse(sessionStorage.getItem(sessionKey)||'null'), renderId=0, timer;
+let session, renderId=0, timer;
+try{session=JSON.parse(sessionStorage.getItem(sessionKey)||'null');}catch{sessionStorage.removeItem(sessionKey);}
 const user=()=>session?.user;
 const roleList=account=>account.roles?.length?account.roles:[account.role].filter(Boolean);
 const hasRole=role=>roleList(user()).includes(role);
@@ -25,20 +26,32 @@ const link=(url,label,cls='')=>'<a class="'+cls+'" href="#'+url+'">'+e(label)+'<
 const btn=(label,fn,cls='')=>{const id='b'+(++buttonId);handlers.set(id,fn);return '<button type="button" class="'+cls+'" data-action="'+id+'">'+e(label)+'</button>';};
 let handlers=new Map(),buttonId=0;
 function notify(message){notice.textContent=message;clearTimeout(timer);timer=setTimeout(()=>notice.textContent='',5500);}
-async function send(method,path,body,download=false){
- const headers={};
- if(python&&user())headers['X-Person-Id']=user().id;
+async function send(method,path,body,download=false,actor=user()){
+ const headers={}, initialSession=session;
+ if(python&&actor)headers['X-Person-Id']=actor.id;
  else if(session?.token)headers.Authorization='Bearer '+session.token;
  if(body&&!(body instanceof FormData))headers['Content-Type']='application/json';
- const res=await fetch(config.apiBase.replace(/\/$/,'')+path,{method,headers,body:body instanceof FormData?body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)});
+ let res;
+ try{
+   res=await fetch(config.apiBase.replace(/\/$/,'')+path,{method,headers,body:body instanceof FormData?body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)});
+ }catch(err){
+   throw new Error(err.name==='TimeoutError'?'接口响应超时；若是写入操作，请先刷新确认结果，再决定是否重试。':'无法连接接口，请确认联调服务已启动。');
+ }
  if(res.ok&&download){
-   const name=res.headers.get('content-disposition')?.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
-   return {blob:await res.blob(),filename:name?decodeURIComponent(name):null};
+   const disposition=res.headers.get('content-disposition')||'';
+   const encoded=disposition.match(/filename\*=UTF-8'[^']*'([^;]+)/i)?.[1];
+   let filename=disposition.match(/(?:^|;)\s*filename=(?:"([^"]+)"|([^;]+))/i)?.slice(1).find(Boolean)?.trim()||null;
+   if(encoded)try{filename=decodeURIComponent(encoded.trim());}catch{/* use plain filename or caller fallback */}
+   return {blob:await res.blob(),filename};
  }
  const payload=res.status===204?{}:await res.json().catch(()=>({}));
  if(!res.ok){
-   if(res.status===401&&session){setSession(null);location.hash='/login';}
-   throw new Error(payload.message||('请求失败（HTTP '+res.status+'），请检查连接或刷新重试。'));
+   if(res.status===401&&initialSession&&session===initialSession&&(!python||actor===user())){setSession(null);location.hash='/login';}
+   const detail=typeof payload.detail==='string'?payload.detail:Array.isArray(payload.detail)?payload.detail
+     .filter(x=>typeof x?.msg==='string').map(x=>[Array.isArray(x.loc)?x.loc.slice(1).join('.'):'',x.msg].filter(Boolean).join('：')).join('；'):null;
+   const error=new Error((typeof payload.message==='string'&&payload.message)||detail||('请求失败（HTTP '+res.status+'），请检查连接或刷新重试。'));
+   error.status=res.status;
+   throw error;
  }
  return payload.data??payload;
 }
@@ -174,18 +187,19 @@ function pagination(data,route,params){
  const path=page=>{const p=new URLSearchParams(params);p.set('page',page);return route+'?'+p;};
  return '<div class="toolbar">共 '+e(data.total)+' 条 · 第 '+e(data.page)+' 页 '+(data.page>1?link(path(data.page-1),'上一页','button'):'')+(data.page*8<data.total?link(path(data.page+1),'下一页','button'):'')+'</div>';
 }
-const paperFields=[field('title','论文标题'),field('abstract','摘要','textarea'),field('keywords','关键词'),field('direction','研究方向'),field('venue','期刊或会议','text',false),field('publication_status','投稿状态'),field('doi','DOI','text',false),choose('visibility','公开级别',opts(scopes))];
+const cPaperScopes={public:scopes.public,institute:scopes.institute,project:scopes.project,specified:'指定人员（具体版本以服务端授权为准）'};
+const paperFields=[field('title','论文标题'),field('abstract','摘要','textarea'),field('keywords','关键词'),field('direction','研究方向'),field('venue','期刊或会议','text',false),field('publication_status','投稿状态'),field('doi','DOI','text',false),choose('visibility','公开级别',opts(python?cPaperScopes:scopes))];
 async function papers(params){
  const canCreate=hasRole('owner');
  const [data,people]=await Promise.all([listing('papers',params),(hasRole('admin')||!python&&hasRole('owner'))?all('people'):[]]);
  const fields=[field('q','标题','search',false),choose('status','汇交状态',opts(labels),false)];
  if(people.length)fields.push(choose('owner_id','负责人',by(people),false),choose('author_id','作者',by(people),false));
  else fields.push(field('owner_id','负责人编号','text',false),field('author_id','作者编号','text',false));
- const add=canCreate?btn('新建论文',async()=>change('新建论文',[...paperFields,choose('institute_id','主管研究所',by(await all('institutes')))],{visibility:'restricted'},'/papers','POST',{authors:[]}),'primary'):'';
+ const add=canCreate?btn('新建论文',async()=>change('新建论文',[...paperFields,choose('institute_id','主管研究所',by(await all('institutes')))],{visibility:python?'institute':'restricted'},'/papers','POST',{authors:[]}),'primary'):'';
   return heading('论文项目','维护论文元数据、作者、材料版本和汇交批次。')+card('论文列表',add+filters('/papers',params,fields)+table(['论文','负责人','投稿状态','汇交状态'],data.items.map(p=>[link('/paper/'+enc(p.id),p.title),e(p.owner),e(p.publication_status),status(p.status)]))+pagination(data,'/papers',params));
 }
 function versionsTable(rows){return table(['文件与版本','格式 / 大小','上传人 / 时间','SHA-256 / 存储标识','修改说明','操作'],rows.map(v=>[
- e(versionLabel(v))+(python&&v.id?'<br><small>版本编号 '+e(v.id)+'</small>':''),e(v.format)+' / '+e(v.size)+' B',e(v.uploader)+'<br>'+e(time(v.created_at)),'<code class="version-digest">'+e(v.sha256)+'</code><br><small>'+e(v.storage_key)+'</small>','<span class="version-note">'+e(v.notes)+'</span>',v.id?btn('下载',()=>download(v),'version-download'):'—'
+ e(versionLabel(v))+(python&&v.id?'<br><small>版本编号 '+e(v.id)+'</small>':''),[v.format,v.size!=null?v.size+' B':null].filter(Boolean).map(e).join(' / ')||'—',e(v.uploader||'—')+'<br>'+e(time(v.created_at)),'<code class="version-digest">'+e(v.sha256)+'</code><br><small>'+e(v.storage_key)+'</small>','<span class="version-note">'+e(v.notes)+'</span>',v.id?btn('下载',()=>download(v),'version-download'):'—'
  ]));}
 async function download(v){
  const res=await request('GET','/versions/'+enc(v.id)+'/download',undefined,true);
@@ -207,13 +221,20 @@ function editAuthors(p,people){
 async function paperPage(id){
  const p=await get('/papers/'+enc(id)), query={paper_id:id};
  const [batches,materials,tasks,runs]=await Promise.all(['batches','materials','tasks','runs'].map(r=>all(r,query)));
- const groups=await Promise.all(materials.map(m=>all('versions',{material_id:m.id})));
+ const getVersions=m=>all('versions',{material_id:m.id});
+ let groups=[];
+ if(python){
+   for(let i=0;i<materials.length;i+=6)groups.push(...await Promise.all(materials.slice(i,i+6).map(getVersions)));
+ }else groups=await Promise.all(materials.map(getVersions));
  const versions=groups.flat();
  const edit=p.can_edit&&!python?btn('编辑论文',()=>change('编辑论文',p.can_manage?paperFields:paperFields.filter(f=>f.name!=='visibility'),p,'/papers/'+enc(id),'PATCH')):'';
-  const manageAuthor=p.can_manage&&python?btn('添加作者',async()=>{
-   const people=await all('people');
-   change('添加作者',[choose('person_id','人员',by(people.filter(person=>!p.authors.some(a=>a.person_id===person.id)))),field('author_order','作者顺序','number'),field('is_corresponding','通讯作者','checkbox',false),field('affiliation','署名机构','text',false)],{author_order:p.authors.length+1},'/papers/'+enc(id)+'/authors');
- }):'';
+ const latestRound=batches.reduce((latest,b)=>!latest||Number(b.round)>Number(latest.round)?b:latest,null);
+ const canAddAuthor=p.can_edit&&python&&(!latestRound||latestRound.status==='draft');
+ const manageAuthor=canAddAuthor?btn('添加作者',async()=>{
+   const people=await all('people',{institute_id:p.institute_id});
+   const nextOrder=p.authors.reduce((max,a)=>Math.max(max,Number(a.order)||0),0)+1;
+   change('添加作者',[choose('person_id','人员',by(people.filter(person=>!p.authors.some(a=>a.person_id===person.id)))),field('author_order','作者顺序','number'),field('is_corresponding','通讯作者','checkbox',false),field('affiliation','署名机构','text',false)],{author_order:nextOrder},'/papers/'+enc(id)+'/authors');
+ }):python&&p.can_edit?'<p class="muted">当前 C 接口仅允许未发起批次或草稿阶段添加作者。</p>':'';
  const manages=p.can_manage&&!python?btn('维护作者',async()=>editAuthors(p,await all('people')))+btn('授权维护成员',async()=>{
    const people=await all('people');change('授权维护成员',[{name:'editor_ids',label:'维护成员（可多选）',type:'multi',options:by(people)}],p,'/papers/'+enc(id),'PATCH');
  }):'';
@@ -222,10 +243,10 @@ async function paperPage(id){
    const latest=materials.map((m,i)=>[...groups[i]].sort((a,b)=>b.version-a.version)[0]?.id).filter(Boolean);
    form('发起作者确认',[{name:'version_ids',label:'冻结材料版本（可多选）',type:'multi',required:true,options:versions.map(v=>[v.id,versionLabel(v)])},{name:'run_ids',label:'冻结实验运行（可多选）',type:'multi',required:true,options:by(runs)}],{version_ids:latest,run_ids:runs.slice(-1).map(r=>r.id)},body=>request('POST','/batches',{paper_id:id,...body}),'提交后冻结论文、作者、材料与实验信息，所有作者从头确认。','确认发起');
  },'primary'):'';
- const materialCards=materials.map((m,i)=>'<details><summary>'+e(m.name)+' · '+e(types[m.type])+' · '+groups[i].length+' 个版本</summary><p>访问范围 '+e(scopes[m.visibility])+'</p>'+(p.can_edit?btn('上传新版本',()=>form('上传新版本',[field('file','文件','file'),field('notes','修改说明','textarea')],{},(_,data)=>{data.set('material_id',m.id);return request('POST','/versions',data);})): '')+versionsTable(groups[i])+'</details>').join('');
+ const materialCards=materials.map((m,i)=>'<details><summary>'+e(m.name)+' · '+e(types[m.type])+' · '+groups[i].length+' 个版本</summary><p>访问范围 '+e(m.visibility==='inherit'?'继承论文范围':scopes[m.visibility]||'服务端判定')+'</p>'+(p.can_edit?btn('上传新版本',()=>form('上传新版本',[field('file','文件','file'),field('notes','修改说明','textarea')],{},(_,data)=>{data.set('material_id',m.id);return request('POST','/versions',data);})): '')+versionsTable(groups[i])+'</details>').join('');
  const newMaterial=p.can_edit?btn('新增材料',()=>change('新增材料',[field('name','材料名称'),choose('type','材料类型',opts(types)),...(python?[]:[choose('visibility','访问范围',opts(scopes))])],{visibility:'restricted'},'/materials','POST',query)):'';
- return heading(p.title,'论文项目 / '+p.owner)+card('论文与作者','<div class="toolbar">'+edit+manages+manageAuthor+'</div>'+pairs(paperFields.map(x=>[x.label,x.name==='visibility'?scopes[p.visibility]:p[x.name]]))+table(['顺序','作者','单位','通讯作者',...(p.can_manage&&python?['操作']:[])],(p.authors||[]).map(a=>[e(a.order),e(a.name),e(a.affiliation),a.corresponding?'是':'—',...(p.can_manage&&python?[btn('移除',()=>confirmAction('移除作者','移除 '+a.name+' 的论文作者关系。','/papers/'+enc(id)+'/authors/'+enc(a.person_id),[],'DELETE'))]:[])])))+
- card('汇交批次','<div class="toolbar">'+start+'</div>'+batchTable([...batches].reverse()))+
+ return heading(p.title,'论文项目 / '+p.owner)+card('论文与作者','<div class="toolbar">'+edit+manages+manageAuthor+'</div>'+pairs(paperFields.map(x=>[x.label,x.name==='visibility'?scopes[p.visibility]:p[x.name]]))+table(['顺序','作者','单位','通讯作者',...(p.can_edit&&python?['操作']:[])],(p.authors||[]).map(a=>[e(a.order),e(a.name),e(a.affiliation),a.corresponding?'是':'—',...(p.can_edit&&python?[btn('移除',()=>confirmAction('移除作者','移除 '+a.name+' 的当前论文作者关系；不改变已有批次冻结的作者名单。','/papers/'+enc(id)+'/authors/'+enc(a.person_id),[],'DELETE'))]:[])])))+
+ card('汇交批次','<div class="toolbar">'+start+'</div>'+batchTable(python?batches:[...batches].reverse()))+
  (p.can_edit||materials.length?card('材料与版本',newMaterial+(materialCards||empty())):'')+
  (p.can_edit||tasks.length?experimentSection(p,tasks,runs,materials,groups):'');
 }
@@ -233,10 +254,12 @@ function experimentSection(p,tasks,runs,materials,groups){
   if(python){
    const options=type=>groups.flatMap((vs,i)=>materials[i].type===type?vs.map(v=>[v.id,versionLabel(v)]):[]);
    const taskFields=[field('name','任务名称'),field('purpose','目的','textarea'),field('method','方案','textarea'),field('metrics','评价指标')];
-   const runFields=[choose('task_id','实验任务',by(tasks)),choose('code_version_id','代码版本',options('code')),choose('data_version_id','数据版本',options('data')),choose('log_version_id','日志版本',options('log'),false),field('params','运行参数','textarea'),field('env','运行环境','textarea')];
+   const runFields=[choose('task_id','实验任务',by(tasks)),choose('code_version_id','代码版本',options('code')),choose('data_version_id','数据版本',options('data')),choose('log_version_id','日志版本',options('log'),false),field('params','运行参数','textarea'),field('env','运行环境','textarea'),field('start_at','开始时间','datetime-local',false),field('end_at','结束时间','datetime-local',false)];
    const resultFields=[field('run_id','服务端运行编号','number'),choose('result_version_id','结果版本',options('result')),field('figure_no','图表编号'),field('metric_values','指标结果','text',false),field('conclusion','结论','textarea',false)];
    const controls=p.can_edit?btn('登记实验任务',()=>change('登记实验任务',taskFields,{},'/tasks','POST',{paper_id:p.id}))+btn('登记运行',()=>form('登记运行',runFields,{},async body=>{
-     const run=await request('POST','/runs',{...body,log_version_id:body.log_version_id||null});
+     if(Boolean(body.start_at)!==Boolean(body.end_at))throw new Error('开始时间和结束时间请一起填写，或均留空由后端记录。');
+     if(body.start_at&&body.end_at<body.start_at)throw new Error('结束时间不得早于开始时间。');
+     const run=await request('POST','/runs',{...body,start_at:body.start_at?new Date(body.start_at).toISOString():'',end_at:body.end_at?new Date(body.end_at).toISOString():'',log_version_id:body.log_version_id||null});
      setTimeout(()=>form('关联实验结果',resultFields,{run_id:run.run_id},result=>request('POST','/results',result),'运行已保存。也可以稍后用运行编号关联结果。'),0);
      return false;
    }))+btn('关联实验结果',()=>change('关联实验结果',resultFields,{},'/results')):'';
@@ -261,7 +284,7 @@ async function batchPage(id){
  const logs=items=>table(['操作','人员','时间','意见'],items.map(r=>[e(actions[r.action]||r.action),e(r.actor),e(time(r.time)),e(r.reason||'—')]));
  return heading(p.title,'第 '+b.round+' 批 · 冻结于本轮发起时')+
  card(historical?'历史快照':'当前批次快照','<div class="toolbar split">'+status(b.status)+link('/paper/'+enc(b.paper_id),'查看论文项目')+'</div><div class="flow">'+stage+'</div><div class="toolbar">'+controls+'</div>'+(b.status==='pending_confirm'?empty('尚有作者未确认，当前不能送审或受理。'):'')+pairs([['公开范围',scopes[p.visibility]],['摘要',p.abstract],['关键词',p.keywords],['投稿信息',p.venue],['DOI',p.doi]]),historical?'snapshot':'')+
- card('作者确认 · '+e(b.confirmed_count)+' / '+e(b.author_count),'<progress aria-label="作者确认进度" max="'+Math.max(1,b.author_count)+'" value="'+e(b.confirmed_count)+'"></progress>'+table(['顺序','作者 / 单位','状态','时间','意见'],b.snapshot.authors.map(a=>{const c=b.confirmations.find(x=>x.person_id===a.person_id);return [e(a.order),e(a.name)+' / '+e(a.affiliation)+(a.corresponding?' · 通讯作者':''),e(({confirmed:'已确认',objection:'提出异议',pending:'待确认'})[c?.status]||'待确认'),e(time(c?.time)),e(c?.reason||'—')];})))+
+ card('作者确认 · '+e(b.confirmed_count)+' / '+e(b.author_count),'<progress aria-label="作者确认进度" max="'+Math.max(1,b.author_count)+'" value="'+e(b.confirmed_count)+'"></progress>'+table(['顺序','作者 / 单位','状态','时间','意见'],b.snapshot.authors.map(a=>{const c=b.confirmations.find(x=>x.person_id===a.person_id);return [e(a.order),e(a.name)+' / '+e(a.affiliation)+(a.corresponding?' · 通讯作者':''),e(({confirmed:'已确认',objection:'提出异议',pending:'待确认',withdrawn:'已撤回本人确认'})[c?.status]||'待确认'),e(time(c?.time)),e(c?.reason||'—')];})))+
  card('冻结材料与版本',versionsTable(b.snapshot.versions))+
  card('冻结实验运行',python?empty('当前 Python 接口未返回批次实验快照。'):table(['运行','参数','环境','实际引用的文件版本'],b.snapshot.runs.map(r=>[
  e(r.name),e(r.parameters),e(r.environment),['code','data','config','log','result'].map(k=>{const v=b.snapshot.versions.find(x=>x.id===r[k+'_version_id']);return e(types[k]+' · '+(v?versionLabel(v):'—'));}).join('<br>')
@@ -285,8 +308,9 @@ async function trace(id){
  return heading('实验结果追溯',r.name)+card('版本关联','<ol class="lineage" aria-label="运行引用的版本">'+nodes+'</ol>')+card('运行记录',runTable([r]))+card('版本详情',versionsTable(r.versions),'version-detail');
 }
 async function sharing(params){
- const admin=hasRole('admin');
- const [catalog,requests]=await Promise.all([listing('catalog',params),listing('requests',new URLSearchParams({page:params.get('req_page')||'1'}))]);
+ const canReview=hasRole('admin');
+ const admin=canReview&&(!python||params.get('request_view')!=='mine');
+ const [catalog,requests]=await Promise.all([listing('catalog',params),listing('requests',new URLSearchParams({page:params.get('req_page')||'1',view:admin?'review':'mine'}))]);
  const rows=catalog.items.map(v=>[e(v.name),e(versionLabel(v)),e(scopes[v.visibility]),(v.can_download?btn('下载',()=>download(v)):btn('申请访问',()=>confirmAction('申请访问','申请仅针对 '+versionLabel(v)+'。','/requests',[field('reason','申请理由','textarea')],'POST',{version_id:v.id})))+(!python&&v.type==='result'&&v.can_download?' '+link('/trace/'+enc(v.id),'追溯'):'')]);
   const catalogBody=rows.length?table(['材料','文件版本','访问范围','操作'],rows):
    empty(params.get('q')?.trim()?'没有匹配的归档版本。可点击「清除」查看全部材料。':
@@ -294,14 +318,15 @@ async function sharing(params){
   const byId=python&&!admin?btn('按版本编号申请',()=>confirmAction('按版本编号申请','用于向管理员申请已明确提供编号的材料版本。','/requests',[field('version_id','版本编号','number'),field('reason','申请理由','textarea')])):'';
  const reqPages=new URLSearchParams(params);
  const reqPath=page=>{reqPages.set('req_page',page);return '/sharing?'+reqPages;};
+ const reqSwitch=python&&canReview?link('/sharing?request_view='+ (admin?'mine':'review'),admin?'看我的授权':'返回访问审批','button'):'';
  return heading('材料共享','按归档材料的指定版本申请、审批和下载。')+card('归档材料',byId+filters('/sharing',params,[field('q','材料或文件','search',false)])+catalogBody+pagination(catalog,'/sharing',params))+
- card(admin?'访问审批':python?'我的已获授权':'我的访问申请',table(['申请人','申请版本','申请理由','状态','审批意见','操作'],requests.items.map(r=>[
- e(r.applicant),e(versionLabel(r)),e(r.reason||'—'),e(({pending:'待审批',approved:'已通过',rejected:'已拒绝'})[r.status]),e(r.decision_reason||'—')+(r.reviewer?'<br><small>'+e(r.reviewer+' · '+time(r.decided_at))+'</small>':''),
- admin&&r.status==='pending'?['approved','rejected'].map(s=>btn(s==='approved'?'批准':'拒绝',()=>confirmAction('审批访问申请','审批范围为 '+versionLabel(r)+'。','/requests/'+enc(r.id),[field('reason','审批意见','textarea')],'PATCH',{status:s}))).join(''):python&&!admin&&r.version_id?btn('下载',()=>download({id:r.version_id,filename:r.filename})):'—'
+ card(admin?'访问审批':python?'我的已获授权':'我的访问申请',reqSwitch+table(['申请人','申请版本','申请理由','状态','审批意见','操作'],requests.items.map(r=>[
+ e(r.applicant),e(versionLabel(r))+(python&&r.version_id?'<br><small>版本编号 '+e(r.version_id)+'</small>':''),e(r.reason||'—'),e(({pending:'待审批',approved:'已通过',rejected:'已拒绝'})[r.status]),e(r.decision_reason||'—')+(r.reviewer?'<br><small>'+e(r.reviewer+' · '+time(r.decided_at))+'</small>':''),
+ admin&&r.status==='pending'?['approved','rejected'].map(s=>btn(s==='approved'?'批准':'拒绝',()=>confirmAction('审批访问申请','审批范围为 '+versionLabel(r)+(python&&r.version_id?'（版本编号 '+r.version_id+'）':'')+'。','/requests/'+enc(r.id),[field('reason','审批意见','textarea')],'PATCH',{status:s}))).join(''):python&&!admin&&r.version_id?btn('下载',()=>download({id:r.version_id,filename:r.filename})):'—'
  ]))+'<div class="toolbar">共 '+e(requests.total)+' 条 '+(requests.page>1?link(reqPath(requests.page-1),'上一页','button'):'')+(requests.page*8<requests.total?link(reqPath(requests.page+1),'下一页','button'):'')+'</div>');
 }
 async function organization(params){
- const people=await all('people');
+ const people=python?[]:await all('people');
  const schemas={
    institutes:[field('name','研究所名称'),field('description','简介','textarea'),field('director','负责人')],
    people:[field('name','姓名'),field('number','工号或学号'),field('affiliation','单位'),field('contact','联系方式','text',false),choose('category','人员类别',[['内部','内部'],['外部','外部']]),field('rank','职称或年级','text',false),field('joined_at','加入时间','date',false),field('left_at','离所时间','date',false),field('active','在所 / 有效','checkbox',false)],
@@ -309,17 +334,26 @@ async function organization(params){
  };
  const names=python?{institutes:'研究所',people:'人员'}:{institutes:'研究所',people:'人员',accounts:'账号'};
  const resource=Object.hasOwn(names,params.get('tab'))?params.get('tab'):'institutes';
- const list=await listing(resource,params,{tab:''}),fields=schemas[resource];
- const visible=fields.filter(f=>f.name!=='password');
+ let scopeOptions=[], scopeId='', scopeToolbar='';
+ if(python&&resource==='people'){
+   const scopeIds=new Set((user().grants||[]).filter(g=>g.role==='admin').map(g=>String(g.scope_id)));
+   scopeOptions=by((await all('institutes')).filter(inst=>scopeIds.has(inst.id)));
+   scopeId=scopeOptions.find(([id])=>id===params.get('institute_id'))?.[0]||scopeOptions[0]?.[0]||user().institute_id;
+   const scopeParams=new URLSearchParams(params);scopeParams.set('tab','people');scopeParams.set('institute_id',scopeId);
+   scopeToolbar=filters('/organization',scopeParams,[choose('tab','管理类型',[['people','人员']]),choose('institute_id','主管研究所',scopeOptions)]);
+ }
+ const list=await listing(resource,params,python&&resource==='people'?{tab:'',institute_id:scopeId}:{tab:''});
+ const fields=python?schemas[resource].filter(f=>!(resource==='institutes'?['director']:['affiliation','joined_at','left_at','active']).includes(f.name)):schemas[resource];
+ const visible=(python&&resource==='people'?[...fields,field('joined_at','加入时间'),field('active','在所 / 有效','checkbox')]:fields).filter(f=>f.name!=='password');
  const edit=(row={active:true})=>form((row.id?'编辑':'新增')+names[resource],fields,resource==='accounts'?{...row,roles:roleList(row)}:row,body=>{
    if(resource==='people'&&body.left_at&&body.joined_at&&body.left_at<body.joined_at)throw new Error('离所时间不得早于加入时间。');
    if(resource==='accounts'&&!row.id&&!body.password)throw new Error('新账号须设置密码。');
-   return request(row.id?'PATCH':'POST','/'+resource+(row.id?'/'+enc(row.id):''),body);
+   return request(row.id?'PATCH':'POST','/'+resource+(row.id?'/'+enc(row.id):''),python&&resource==='people'?{...body,institute_id:scopeId}:body);
  },resource==='accounts'?'保存会记录角色与启停状态。编辑时密码留空可保留原密码。':'');
  const roleNames=account=>roleList(account).map(role=>roles[role]||role).join('、');
  const formatted=(r,f)=>f.name==='roles'?e(roleNames(r)):f.type==='checkbox'?(r[f.name]?'是':'否'):e(f.options?.find(([id])=>String(id)===String(r[f.name]))?.[1]||r[f.name]||'—');
  return heading('组织管理','维护研究所、人员档案与账号权限。')+'<div class="toolbar">'+Object.entries(names).map(([key,title])=>link('/organization?tab='+key,title,'button '+(key===resource?'primary':''))).join('')+'</div>'+
- card(names[resource]+'列表',(resource==='accounts'?link('/registrations','注册审批','button')+' ':'')+btn('新增'+names[resource],()=>edit(),'primary')+table([...visible.map(f=>f.label),'操作'],list.items.map(r=>[...visible.map(f=>formatted(r,f)),(python?'—':btn('编辑',()=>edit(r)))+(r.history?.length?' '+btn('变更记录',()=>form('权限变更记录',[],{},()=>false,r.history.map(x=>time(x.time)+' '+x.actor+' · '+roleNames(x)+' · '+(x.active?'启用':'停用')).join(' / '),'关闭')):'')]))+pagination(list,'/organization',params));
+ card(names[resource]+'列表',scopeToolbar+(resource==='accounts'?link('/registrations','注册审批','button')+' ':'')+btn('新增'+names[resource],()=>edit(),'primary')+table([...visible.map(f=>f.label),'操作'],list.items.map(r=>[...visible.map(f=>formatted(r,f)),(python?'—':btn('编辑',()=>edit(r)))+(r.history?.length?' '+btn('变更记录',()=>form('权限变更记录',[],{},()=>false,r.history.map(x=>time(x.time)+' '+x.actor+' · '+roleNames(x)+' · '+(x.active?'启用':'停用')).join(' / '),'关闭')):'')]))+pagination(list,'/organization',params));
 }
 async function registrations(params){
  const data=await listing('registrations',params);

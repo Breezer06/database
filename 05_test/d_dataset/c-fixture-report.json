@@ -1,0 +1,54 @@
+{
+  "profile": "functional",
+  "seed": 20261206,
+  "counts": {
+    "institute": 3,
+    "person": 13,
+    "account": 13,
+    "role_grant": 75,
+    "paper": 12,
+    "paper_author": 44,
+    "material": 108,
+    "material_version": 109,
+    "experiment_task": 12,
+    "experiment_run": 12,
+    "experiment_result": 12,
+    "batch": 11,
+    "batch_author_snapshot": 44,
+    "batch_material_snapshot": 99,
+    "confirmation": 44,
+    "confirmation_log": 31,
+    "review": 2,
+    "access_request": 4,
+    "access_grant": 2,
+    "registration": 3,
+    "operation_log": 166
+  },
+  "integrity_check": "ok",
+  "foreign_key_check": "ok",
+  "case": {
+    "submit": {
+      "paper_id": 2,
+      "batch_id": 2,
+      "institute_id": 2,
+      "owner_username": "owner",
+      "last_author_username": "external",
+      "admin_username": "otheradmin",
+      "different_institute_admin": "admin"
+    },
+    "share": {
+      "paper_id": 9,
+      "archive_batch_id": 9,
+      "version_id": 75,
+      "older_version_id": 109,
+      "result_id": 9,
+      "institute_id": 3,
+      "admin_username": "dual",
+      "approved_username": "reader",
+      "pending_username": "reader2",
+      "request_id": 1
+    }
+  },
+  "all_accounts_use": "demo123 （registered 账号使用功能 JSON 的 meta.testPassword）",
+  "c_schema_sha256": "c98e5d943946c0ba628474719cae114f408dda90230eb5ed44413e026c5362e1"
+}

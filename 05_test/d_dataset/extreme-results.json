@@ -1,0 +1,56 @@
+{
+  "profile": "extreme",
+  "seed": 20261206,
+  "bytes": 289135241,
+  "counts": {
+    "institutes": 3,
+    "people": 73,
+    "accounts": 73,
+    "papers": 1000,
+    "materials": 9000,
+    "versions": 71937,
+    "tasks": 1000,
+    "runs": 7993,
+    "batches": 7992,
+    "requests": 4,
+    "registrations": 3
+  },
+  "integrity_assertions": 1417673,
+  "validation_ms": 448,
+  "benchmark": {
+    "metrics": {
+      "pageFirst": {
+        "samples": 3,
+        "p50_ms": 1142.98,
+        "p95_ms": 1194.03,
+        "max_ms": 1194.03
+      },
+      "pageLast": {
+        "samples": 3,
+        "p50_ms": 1118.47,
+        "p95_ms": 1156.38,
+        "max_ms": 1156.38
+      },
+      "filtered": {
+        "samples": 3,
+        "p50_ms": 1043.14,
+        "p95_ms": 1208.18,
+        "max_ms": 1208.18
+      },
+      "title": {
+        "samples": 3,
+        "p50_ms": 1056.3,
+        "p95_ms": 1144.01,
+        "max_ms": 1144.01
+      },
+      "trace": {
+        "samples": 3,
+        "p50_ms": 1018.95,
+        "p95_ms": 1292.27,
+        "max_ms": 1292.27
+      }
+    },
+    "failures": [],
+    "max_rss_mib": 2437
+  }
+}

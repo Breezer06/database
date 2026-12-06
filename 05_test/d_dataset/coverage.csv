@@ -1,0 +1,52 @@
+﻿编号,覆盖场景,输入/起点,预期,验证层
+ORG-01,研究所、人员与分页,管理员查询 3 所；人员第 2 页每页 3 人,总数、页数正确,Mock 自动
+ORG-02,多角色,dual: owner/admin/author；author2: author/editor,角色数组不丢失,Mock 自动
+ORG-03,组织权限和字段脱敏,管理员和普通数据使用者读取账号,管理员响应不含凭据；普通用户拒绝,Mock 自动
+AUTH-01,停用账号,disabled、正确测试密码,ERR_LOGIN,Mock 自动；C HTTP 独立核验
+AUTH-02,错误密码,owner、错误密码,ERR_LOGIN,Mock 自动
+AUTH-03,待审账号,pending.test,ERR_REGISTRATION_PENDING,Mock 自动
+AUTH-04,已批准账号,registered,登录成功且仅有 user,Mock 自动
+AUTH-05,未批准账号,rejected.test,登录失败,Mock 自动
+REG-01,注册三态与审批权限,管理员/普通用户查询注册,三态存在；不返回凭据；普通用户拒绝,Mock 自动
+REG-02,表单无效,过短用户名/密码及空姓名,ERR_VALIDATION,Mock 自动
+REG-03,大小写重复用户名,注册 OWNER,ERR_DUPLICATE,Mock 自动
+REG-04,拒绝缺理由,管理员审批 pending.test，理由为空,ERR_REASON_REQUIRED,Mock 自动
+REG-05,批准和重复审批,批准 pending.test，再处理一次,登录成功且仅有 user；重复拒绝,Mock 自动
+PAPER-01,分页、长中文和 Unicode,不同页、检索 Δ,不同页不重叠；命中 p11,Mock 自动
+PAPER-02,维护授权,editor 看 p2 与无授权 p10,前者能维护不能管理；后者拒绝,Mock 自动
+PAPER-03,重复作者与非项目用户,改 p2 写入重复作者；reader 读 p2,ERR_DUPLICATE_AUTHOR；ERR_FORBIDDEN,Mock 自动
+BATCH-01,九种批次状态,管理员列表和负责人 p2-b1,九态；3/4 不显示送审,Mock + 本机浏览器
+BATCH-02,所有作者未确认,owner 在 p2 3/4 送审,ERR_NOT_ALL_CONFIRMED,Mock 自动；C HTTP 独立核验
+BATCH-03,非作者确认,editor 确认 p2,ERR_INVALID_ACTION,Mock 自动；同类 C HTTP 场景已核验
+BATCH-04,外部作者成功确认,external 最后确认 p2,待办可见；4/4、all_confirmed,Mock + 本机浏览器
+BATCH-05,重复确认,external 二次确认,ERR_INVALID_ACTION,Mock 自动；同类 C HTTP 场景已核验
+BATCH-06,撤回本人确认,external 撤销后再确认,4/4→3/4→4/4,Mock 自动
+BATCH-07,负责人送审,owner 在 4/4 送审,pending_review；记录 submit,Mock + 本机浏览器；C HTTP 独立核验
+BATCH-08,角色越界,owner 试图受理,ERR_INVALID_ACTION,Mock 自动；同类 C HTTP 场景已核验
+BATCH-09,受理及空理由退回,admin 受理并尝试空理由退回,reviewing；ERR_REASON_REQUIRED,Mock 自动；同类 C HTTP 场景已核验
+BATCH-10,退回与终态,admin 退回后 owner 对旧批次送审,returned，意见保留；不能直接再送,Mock + 本机浏览器；C HTTP 独立核验
+BATCH-11,快照和重提,修改当前论文标题后创建新轮,旧快照不变；新轮 0/4 并使用新标题,Mock 自动；同类 C HTTP 场景已核验
+BATCH-12,同一论文活动批次唯一,p2 已有活动新轮，再创建,ERR_ACTIVE_BATCH,Mock 自动
+BATCH-13,零作者边界,dual 对无作者的 p12 发起,ERR_NO_AUTHORS,Mock 自动
+BATCH-14,材料/实验完整性,p9 缺核心材料和运行,ERR_INCOMPLETE_SNAPSHOT,Mock 自动
+BATCH-15,异议有效性,external 对 p3 空意见/填写意见,前者拒绝；后者 objection,Mock 自动
+BATCH-16,整体撤回,dual 对 p4 待审核批次撤回再送,withdrawn；不能直接再送,Mock 自动
+BATCH-17,管理员归档、不能重复,admin 通过 p5，再通过一次,archived/审计存在；重复拒绝,Mock 自动；同类 C HTTP 场景已核验
+FILE-01,版本权限、二进制与指纹,reader 下载 p9 数据 V2/V1,V2 文件、文件名、SHA 一致；V1 拒绝,Mock + 本机浏览器；C HTTP 独立核验
+FILE-02,公开/所内/受限对照,内部 reader、外部 outsider 请求已归档材料,公开可下载、所内内部可下载、外部与受限按规则拒绝,Mock 自动
+FILE-03,文件大小及递增版本,"0 / 2,000,000 / 2,000,001 字节中文文件名",空文件拒绝；临界接受；超限拒绝；版本号递增和 SHA 正确,Mock 自动
+RUN-01,结果追溯、最小授权,reader 追溯 p9 已授权结果,可查已授权输入、参数与环境；不暴露受限日志,Mock + 本机浏览器；C HTTP 独立核验
+RUN-02,跨稿件引用和重复结果,用 p9 数据建 p2 运行、复用 p2 结果,ERR_INVALID_VERSION；ERR_DUPLICATE_RESULT,Mock 自动
+RUN-03,无权结果引用,reader 查询受限日志的追溯,ERR_FORBIDDEN,Mock 自动
+SHARE-01,待审、重复申请和批准,reader2 在获批前/后下载 V2，管理员重复审批,批准前拒绝、批准后可读，重申/重批拒绝,Mock 自动；C HTTP 独立核验
+SHARE-02,拒绝访问申请,reader 申请归档日志，无/有理由；管理员拒绝,无理由不能申请；拒绝后仍不可下载,Mock 自动
+SHARE-03,未归档不能申请,reader 对 p1 未归档数据申请,ERR_FORBIDDEN,Mock 自动
+AUDIT-01,状态历史与意见,检查 p2 审计与管理员意见,撤回、送审、退回历史和理由可追踪,Mock 自动；C HTTP 独立核验
+DATA-01,完整结构、外键、SHA 与枚举,完整功能及极端档,所有已声明覆盖和正样本外键一致,结构自动
+DATA-02,极限深分页、大量版本、长作者名单,"extreme 1,000 论文 × 最多 8 轮 × 64 作者",5 类读取检查正确；报告耗时、内存及失败,Mock 配置压测
+C-TODO-01,真实鉴权和两所审核范围,其他所管理员尝试受理论文；明细查询范围需另核对,确认跨所受理拒绝；其他路由按任务书单独验收,C HTTP 受理已验证；其他路由待验
+C-TODO-02,最终确认及送审竞态,同一批次：最后作者与负责人同时操作,动作按提交顺序一致；不得出现不足作者却送审,真实待验
+C-TODO-03,重复确认、审核竞态与幂等,同一条确认、送审、审核和审批请求并发写,影响状态唯一、无双审批，审计与状态原子,真实待验
+C-TODO-04,异常回滚,在隔离库强制审计写入失败,业务状态、确认、授权及审计不出现部分提交,真实待验
+C-TODO-05,正式数据表与附件存储,核对任务书、A Schema、C API 后导入,正式表字段、文件存储对象、归档与 grants 一致,需 A/C 真实版本
+C-TODO-06,时间边界与网络异常,结束早于开始、响应中断、数据库锁等待,由 C 校验日期并回滚；安全重试不得重复写,真实待验

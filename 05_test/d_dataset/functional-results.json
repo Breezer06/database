@@ -1,0 +1,102 @@
+{
+  "profile": "functional",
+  "seed": 20261206,
+  "bytes": 235720,
+  "counts": {
+    "institutes": 3,
+    "people": 13,
+    "accounts": 13,
+    "papers": 12,
+    "materials": 108,
+    "versions": 109,
+    "tasks": 12,
+    "runs": 12,
+    "batches": 11,
+    "requests": 4,
+    "registrations": 3
+  },
+  "integrity_assertions": 1585,
+  "validation_ms": 4,
+  "mock_cases": 43,
+  "case_ids": [
+    "ORG-01",
+    "ORG-02",
+    "ORG-03",
+    "AUTH-01",
+    "AUTH-02",
+    "AUTH-03",
+    "AUTH-04",
+    "AUTH-05",
+    "REG-01",
+    "REG-02",
+    "REG-03",
+    "REG-04",
+    "REG-05",
+    "PAPER-01",
+    "PAPER-02",
+    "PAPER-03",
+    "BATCH-01",
+    "BATCH-02",
+    "BATCH-03",
+    "BATCH-04",
+    "BATCH-05",
+    "BATCH-06",
+    "BATCH-07",
+    "BATCH-08",
+    "BATCH-09",
+    "BATCH-10",
+    "BATCH-11",
+    "BATCH-12",
+    "BATCH-13",
+    "BATCH-14",
+    "BATCH-15",
+    "BATCH-16",
+    "BATCH-17",
+    "FILE-01",
+    "FILE-02",
+    "FILE-03",
+    "RUN-01",
+    "RUN-02",
+    "RUN-03",
+    "SHARE-01",
+    "SHARE-02",
+    "SHARE-03",
+    "AUDIT-01"
+  ],
+  "benchmark": {
+    "metrics": {
+      "pageFirst": {
+        "samples": 5,
+        "p50_ms": 0.44,
+        "p95_ms": 0.48,
+        "max_ms": 0.48
+      },
+      "pageLast": {
+        "samples": 5,
+        "p50_ms": 1.06,
+        "p95_ms": 1.09,
+        "max_ms": 1.09
+      },
+      "filtered": {
+        "samples": 5,
+        "p50_ms": 1.26,
+        "p95_ms": 2.05,
+        "max_ms": 2.05
+      },
+      "title": {
+        "samples": 5,
+        "p50_ms": 0.46,
+        "p95_ms": 1.87,
+        "max_ms": 1.87
+      },
+      "trace": {
+        "samples": 5,
+        "p50_ms": 0.4,
+        "p95_ms": 0.43,
+        "max_ms": 0.43
+      }
+    },
+    "failures": [],
+    "max_rss_mib": 71
+  }
+}
